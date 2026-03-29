@@ -1,0 +1,5 @@
+# time|sender_id|perspective|content
+0.0|user_a|other|你到了吗
+1.2|me|self|我已经到了
+2.8|user_a|other|那我们开始吧
+6.5|me|self|好，开拍

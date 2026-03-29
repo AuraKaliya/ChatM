@@ -1,0 +1,56 @@
+{
+  "members": [
+    {
+      "member_id": "荧",
+      "avatar_path": "D:/Project/ChatM/resource/head/荧_头像_144.png"
+    },
+    {
+      "member_id": "恰斯卡",
+      "avatar_path": "D:/Project/ChatM/resource/head/恰斯卡_头像_144.png"
+    },
+    {
+      "member_id": "迪希雅",
+      "avatar_path": "D:/Project/ChatM/resource/head/迪希雅_头像_144.png"
+    },
+    {
+      "member_id": "茜特菈莉",
+      "avatar_path": "D:/Project/ChatM/resource/head/茜特菈莉_头像_144.png"
+    },
+    {
+      "member_id": "芙宁娜",
+      "avatar_path": "D:/Project/ChatM/resource/head/芙宁娜_头像_144.png"
+    },
+    {
+      "member_id": "哥伦比娅",
+      "avatar_path": "D:/Project/ChatM/resource/head/哥伦比娅_头像_144.png"
+    },
+    {
+      "member_id": "拉乌玛",
+      "avatar_path": "D:/Project/ChatM/resource/head/菈乌玛_头像_144.png"
+    },
+    {
+      "member_id": "奈芙尔",
+      "avatar_path": "D:/Project/ChatM/resource/head/奈芙尔_头像_144.png"
+    },
+    {
+      "member_id": "伊涅芙",
+      "avatar_path": "D:/Project/ChatM/resource/head/伊涅芙_头像_144.png"
+    }
+  ],
+  "style": {
+    "background_mode": "transparent",
+    "self_bubble_color": "#95EC69",
+    "other_bubble_color": "#FFFFFF",
+    "self_text_color": "#000000",
+    "other_text_color": "#000000",
+    "font_size": 20,
+    "avatar_size": 44,
+    "bubble_radius": 18,
+    "message_spacing": 12,
+    "canvas_width": 720,
+    "canvas_height": 500,
+    "idle_hide_delay": 3.0,
+    "fade_in_duration": 0.25,
+    "fade_out_duration": 0.4
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "clip_name": "shot_001",
+  "width": 720,
+  "height": 500,
+  "fps": 30,
+  "frame_count": 2218,
+  "has_alpha": true,
+  "background_mode": "transparent",
+  "file_pattern": "frame_%05d.png",
+  "recommended_import_note": "Import as image sequence in DaVinci Resolve and match timeline FPS."
+}
