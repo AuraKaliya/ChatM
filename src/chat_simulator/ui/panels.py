@@ -42,7 +42,7 @@ from ..exporter import (
 )
 from ..models import Member, Message
 from ..player import ScriptPlayer
-from ..resources import emo_path, list_emo_files
+from ..resources import emo_path, list_emo_files, store_member_avatar
 from ..script_parser import ScriptParseError, load_script_file, save_script_file, validate_script_messages
 from ..state import AppState
 
@@ -718,12 +718,21 @@ class MemberPanel(QWidget):
             QMessageBox.warning(self, "信息不完整", "成员 ID 不能为空。")
             return
 
+        avatar_path = _normalize_text(self.avatar_path_edit.text())
+        if avatar_path:
+            try:
+                avatar_path = store_member_avatar(avatar_path, member_id)
+            except (OSError, ValueError) as exc:
+                QMessageBox.critical(self, "Save Member Failed", str(exc))
+                return
+
         self.state.upsert_member(
             Member(
                 member_id=member_id,
-                avatar_path=_normalize_text(self.avatar_path_edit.text()),
+                avatar_path=avatar_path,
             )
         )
+        self.avatar_path_edit.setText(avatar_path)
 
     def _delete_member(self) -> None:
         member_id = _normalize_text(self.member_id_edit.text())

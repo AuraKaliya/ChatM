@@ -1,13 +1,12 @@
 from __future__ import annotations
 
 import hashlib
-import os
 
 from PySide6.QtCore import QRect, QRectF, Qt
 from PySide6.QtGui import QColor, QFont, QFontMetrics, QImage, QImageReader, QPainter, QPainterPath, QPen, QPixmap, QTextOption
 
 from .models import Member, Message, StyleConfig
-from .resources import emo_path
+from .resources import emo_path, resolve_avatar_path
 
 
 def render_chat_image(
@@ -285,7 +284,7 @@ def _draw_avatar(
     avatar_rect: QRectF,
 ) -> None:
     member = members.get(member_id, Member(member_id=member_id))
-    avatar_path = member.avatar_path
+    avatar_path = resolve_avatar_path(member.avatar_path)
 
     painter.save()
     try:
@@ -293,8 +292,8 @@ def _draw_avatar(
         clip_path.addEllipse(avatar_rect)
         painter.setClipPath(clip_path)
 
-        if avatar_path and os.path.exists(avatar_path):
-            reader = QImageReader(avatar_path)
+        if avatar_path is not None and avatar_path.exists():
+            reader = QImageReader(str(avatar_path))
             image = reader.read()
             if not image.isNull():
                 pixmap = QPixmap.fromImage(image)

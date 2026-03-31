@@ -2,39 +2,39 @@
   "members": [
     {
       "member_id": "荧",
-      "avatar_path": "D:/Project/ChatM/resource/head/荧_头像_144.png"
+      "avatar_path": "resource/head/荧_头像_144.png"
     },
     {
       "member_id": "恰斯卡",
-      "avatar_path": "D:/Project/ChatM/resource/head/恰斯卡_头像_144.png"
+      "avatar_path": "resource/head/恰斯卡_头像_144.png"
     },
     {
       "member_id": "迪希雅",
-      "avatar_path": "D:/Project/ChatM/resource/head/迪希雅_头像_144.png"
+      "avatar_path": "resource/head/迪希雅_头像_144.png"
     },
     {
       "member_id": "茜特菈莉",
-      "avatar_path": "D:/Project/ChatM/resource/head/茜特菈莉_头像_144.png"
+      "avatar_path": "resource/head/茜特菈莉_头像_144.png"
     },
     {
       "member_id": "芙宁娜",
-      "avatar_path": "D:/Project/ChatM/resource/head/芙宁娜_头像_144.png"
+      "avatar_path": "resource/head/芙宁娜_头像_144.png"
     },
     {
       "member_id": "哥伦比娅",
-      "avatar_path": "D:/Project/ChatM/resource/head/哥伦比娅_头像_144.png"
+      "avatar_path": "resource/head/哥伦比娅_头像_144.png"
     },
     {
       "member_id": "拉乌玛",
-      "avatar_path": "D:/Project/ChatM/resource/head/菈乌玛_头像_144.png"
+      "avatar_path": "resource/head/菈乌玛_头像_144.png"
     },
     {
       "member_id": "奈芙尔",
-      "avatar_path": "D:/Project/ChatM/resource/head/奈芙尔_头像_144.png"
+      "avatar_path": "resource/head/奈芙尔_头像_144.png"
     },
     {
       "member_id": "伊涅芙",
-      "avatar_path": "D:/Project/ChatM/resource/head/伊涅芙_头像_144.png"
+      "avatar_path": "resource/head/伊涅芙_头像_144.png"
     }
   ],
   "style": {

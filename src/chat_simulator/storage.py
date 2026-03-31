@@ -5,7 +5,7 @@ from dataclasses import asdict
 from pathlib import Path
 
 from .models import AppSettingsData, Member, Message, ProjectData, StyleConfig
-from .resources import has_emo
+from .resources import has_emo, normalize_avatar_path_for_storage
 
 
 class ProjectStorageError(ValueError):
@@ -115,7 +115,10 @@ def _parse_member(raw: object, error_type: type[ValueError] = ProjectStorageErro
     if not isinstance(avatar_path, str):
         raise error_type("成员 avatar_path 必须是字符串")
 
-    return Member(member_id=member_id.strip(), avatar_path=avatar_path.strip())
+    return Member(
+        member_id=member_id.strip(),
+        avatar_path=normalize_avatar_path_for_storage(avatar_path),
+    )
 
 
 def _parse_message(raw: object) -> Message:
