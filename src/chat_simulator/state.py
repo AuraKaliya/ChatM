@@ -5,7 +5,7 @@ from pathlib import Path
 
 from PySide6.QtCore import QObject, Signal
 
-from .models import AppSettingsData, Member, Message, ProjectData, StyleConfig
+from .models import AppSettingsData, Member, Message, ProjectData, RESERVED_MEMBER_IDS, StyleConfig
 from .storage import AppSettingsStorageError, load_app_settings, save_app_settings
 
 
@@ -50,6 +50,12 @@ class AppState(QObject):
         except AppSettingsStorageError:
             self.settings = AppSettingsData()
 
+        self.settings.members = {
+            member_id: member
+            for member_id, member in self.settings.members.items()
+            if member_id not in RESERVED_MEMBER_IDS
+        }
+
         if not self.settings.members:
             self.settings.members = {
                 "me": Member(member_id="me"),
@@ -59,12 +65,18 @@ class AppState(QObject):
         self._save_global_settings()
 
     def upsert_member(self, member: Member) -> None:
+        if member.member_id in RESERVED_MEMBER_IDS:
+            self.status_message.emit(f"保留成员 ID 不可用: {member.member_id}")
+            return
         self.settings.members[member.member_id] = member
         self._save_global_settings()
         self.members_changed.emit()
         self.status_message.emit(f"成员已保存: {member.member_id}")
 
     def remove_member(self, member_id: str) -> None:
+        if member_id in RESERVED_MEMBER_IDS:
+            self.status_message.emit(f"保留成员 ID 不可删除: {member_id}")
+            return
         if member_id not in self.settings.members:
             return
         del self.settings.members[member_id]

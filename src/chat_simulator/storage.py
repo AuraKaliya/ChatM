@@ -4,7 +4,7 @@ import json
 from dataclasses import asdict
 from pathlib import Path
 
-from .models import AppSettingsData, Member, Message, ProjectData, StyleConfig
+from .models import AppSettingsData, Member, Message, ProjectData, SYSTEM_SENDER_ID, StyleConfig
 from .resources import has_emo, normalize_avatar_path_for_storage
 
 
@@ -134,7 +134,7 @@ def _parse_message(raw: object) -> Message:
 
     if not isinstance(sender_id, str) or not sender_id.strip():
         raise ProjectStorageError("消息 sender_id 不能为空")
-    if perspective not in {"self", "other"}:
+    if perspective not in {"self", "other", "system"}:
         raise ProjectStorageError("消息 perspective 必须是 self 或 other")
     if not isinstance(content, str):
         raise ProjectStorageError("消息 content 必须是字符串")
@@ -148,6 +148,13 @@ def _parse_message(raw: object) -> Message:
         raise ProjectStorageError("表情包消息缺少 sticker_name")
     if message_type == "sticker" and not has_emo(sticker_name.strip()):
         raise ProjectStorageError(f"表情包资源不存在: {sticker_name}")
+
+    if perspective == "system" and sender_id.strip() != SYSTEM_SENDER_ID:
+        raise ProjectStorageError(f"system sender_id must be {SYSTEM_SENDER_ID}")
+    if perspective != "system" and sender_id.strip() == SYSTEM_SENDER_ID:
+        raise ProjectStorageError(f"{SYSTEM_SENDER_ID} is reserved for system messages")
+    if perspective == "system" and message_type != "text":
+        raise ProjectStorageError("system messages only support text")
 
     return Message(
         sender_id=sender_id.strip(),

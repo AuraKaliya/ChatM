@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from .models import Message
+from .models import Message, SYSTEM_SENDER_ID
 from .resources import has_emo
 
 
@@ -32,11 +32,15 @@ def parse_script_text(raw_text: str) -> list[Message]:
         if timestamp < 0:
             raise ScriptParseError(f"第 {index} 行时间不能小于 0")
 
-        if perspective not in {"self", "other"}:
+        if perspective not in {"self", "other", "system"}:
             raise ScriptParseError(f"第 {index} 行视角必须为 self 或 other")
 
         if not sender_id:
             raise ScriptParseError(f"第 {index} 行发送者 ID 不能为空")
+        if perspective == "system" and sender_id != SYSTEM_SENDER_ID:
+            raise ScriptParseError(f"system sender_id must be {SYSTEM_SENDER_ID} at line {index}")
+        if perspective != "system" and sender_id == SYSTEM_SENDER_ID:
+            raise ScriptParseError(f"{SYSTEM_SENDER_ID} is reserved for system messages at line {index}")
 
         if not content:
             raise ScriptParseError(f"第 {index} 行消息内容不能为空")
@@ -44,6 +48,8 @@ def parse_script_text(raw_text: str) -> list[Message]:
         message_type = "text"
         sticker_name = ""
         if content.startswith("[emo]"):
+            if perspective == "system":
+                raise ScriptParseError(f"system messages only support text at line {index}")
             sticker_name = content[5:].strip()
             if not sticker_name:
                 raise ScriptParseError(f"第 {index} 行表情包名称不能为空")
@@ -101,10 +107,16 @@ def validate_script_messages(events: list[Message]) -> None:
             raise ScriptParseError(f"第 {index} 条消息时间小于上一条，剧本时间必须递增")
         if not event.sender_id.strip():
             raise ScriptParseError(f"第 {index} 条消息发送者不能为空")
-        if event.perspective not in {"self", "other"}:
+        if event.perspective not in {"self", "other", "system"}:
             raise ScriptParseError(f"第 {index} 条消息视角无效")
+        if event.perspective == "system" and event.sender_id != SYSTEM_SENDER_ID:
+            raise ScriptParseError(f"system sender_id must be {SYSTEM_SENDER_ID} at item {index}")
+        if event.perspective != "system" and event.sender_id == SYSTEM_SENDER_ID:
+            raise ScriptParseError(f"{SYSTEM_SENDER_ID} is reserved for system messages at item {index}")
         if event.message_type not in {"text", "sticker"}:
             raise ScriptParseError(f"第 {index} 条消息类型无效")
+        if event.perspective == "system" and event.message_type != "text":
+            raise ScriptParseError(f"system messages only support text at item {index}")
         if event.message_type == "sticker":
             if not event.sticker_name.strip():
                 raise ScriptParseError(f"第 {index} 条表情包消息缺少名称")

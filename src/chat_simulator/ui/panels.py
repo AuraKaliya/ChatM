@@ -40,7 +40,7 @@ from ..exporter import (
     export_mp4,
     export_png_sequence,
 )
-from ..models import Member, Message
+from ..models import Member, Message, RESERVED_MEMBER_IDS, SYSTEM_SENDER_ID
 from ..player import ScriptPlayer
 from ..resources import emo_path, list_emo_files, store_member_avatar
 from ..script_parser import ScriptParseError, load_script_file, save_script_file, validate_script_messages
@@ -64,7 +64,8 @@ class MessagePanel(QWidget):
         self.message_type_combo.addItem("表情包", "sticker")
         self.message_type_combo.currentIndexChanged.connect(self._sync_message_input_mode)
         self.perspective_combo = QComboBox()
-        self.perspective_combo.addItems(["self", "other"])
+        self.perspective_combo.addItems(["self", "other", "system"])
+        self.perspective_combo.currentIndexChanged.connect(self._sync_message_input_mode)
         self.content_edit = QPlainTextEdit()
         self.content_edit.setPlaceholderText("输入消息内容")
         self.content_edit.setFixedHeight(120)
@@ -220,68 +221,57 @@ class MessagePanel(QWidget):
                 self.timeline_table.selectRow(row)
         self._syncing_timeline = False
 
-    def _add_message(self) -> None:
-        sender_id = _normalize_text(self.sender_combo.currentText())
+    def _build_form_message(self, timestamp: float | None = None) -> Message | None:
         perspective = self.perspective_combo.currentText()
-        message_type = self.message_type_combo.currentData()
+        is_system = perspective == "system"
+        sender_id = SYSTEM_SENDER_ID if is_system else _normalize_text(self.sender_combo.currentText())
+        message_type = "text" if is_system else self.message_type_combo.currentData()
         content = _normalize_text(self.content_edit.toPlainText())
-        sticker_name = _normalize_text(self.sticker_combo.currentData() or "")
+        sticker_name = "" if is_system else _normalize_text(self.sticker_combo.currentData() or "")
 
         if not sender_id:
-            QMessageBox.warning(self, "信息不完整", "请先选择发送者。")
-            return
+            QMessageBox.warning(self, "Invalid Message", "Please choose a sender ID.")
+            return None
+        if not is_system and sender_id == SYSTEM_SENDER_ID:
+            QMessageBox.warning(self, "Reserved Sender", f"{SYSTEM_SENDER_ID} is reserved for system messages.")
+            return None
         if message_type == "text" and not content:
-            QMessageBox.warning(self, "信息不完整", "请填写消息内容。")
-            return
+            QMessageBox.warning(self, "Invalid Message", "Please enter message content.")
+            return None
         if message_type == "sticker" and not sticker_name:
-            QMessageBox.warning(self, "信息不完整", "请先选择一个表情包。")
+            QMessageBox.warning(self, "Invalid Message", "Please choose a sticker.")
+            return None
+
+        return Message(
+            sender_id=sender_id,
+            perspective=perspective,  # type: ignore[arg-type]
+            content=content if message_type == "text" else sticker_name,
+            timestamp=timestamp,
+            message_type=message_type,
+            sticker_name=sticker_name,
+        )
+
+    def _add_message(self) -> None:
+        message = self._build_form_message()
+        if message is None:
             return
 
         self._pending_selected_row = len(self.state.messages)
-        self.state.add_message(
-            Message(
-                sender_id=sender_id,
-                perspective=perspective,  # type: ignore[arg-type]
-                content=content if message_type == "text" else sticker_name,
-                message_type=message_type,
-                sticker_name=sticker_name,
-            )
-        )
+        self.state.add_message(message)
         self.content_edit.clear()
 
     def _update_selected_message(self) -> None:
         row = self._selected_row()
         if row is None:
-            QMessageBox.information(self, "未选择消息", "请先在时间线中选中一条消息。")
+            QMessageBox.information(self, "No Message Selected", "Please select a message in the timeline first.")
             return
 
-        sender_id = _normalize_text(self.sender_combo.currentText())
-        perspective = self.perspective_combo.currentText()
-        message_type = self.message_type_combo.currentData()
-        content = _normalize_text(self.content_edit.toPlainText())
-        sticker_name = _normalize_text(self.sticker_combo.currentData() or "")
-        if not sender_id:
-            QMessageBox.warning(self, "信息不完整", "请先选择发送者。")
-            return
-        if message_type == "text" and not content:
-            QMessageBox.warning(self, "信息不完整", "请填写消息内容。")
-            return
-        if message_type == "sticker" and not sticker_name:
-            QMessageBox.warning(self, "信息不完整", "请先选择一个表情包。")
+        message = self._build_form_message(timestamp=self.state.messages[row].timestamp)
+        if message is None:
             return
 
         self._pending_selected_row = row
-        self.state.update_message(
-            row,
-            Message(
-                sender_id=sender_id,
-                perspective=perspective,  # type: ignore[arg-type]
-                content=content if message_type == "text" else sticker_name,
-                timestamp=self.state.messages[row].timestamp,
-                message_type=message_type,
-                sticker_name=sticker_name,
-            ),
-        )
+        self.state.update_message(row, message)
         self.content_edit.clear()
 
     def _delete_selected_message(self) -> None:
@@ -437,15 +427,27 @@ class MessagePanel(QWidget):
         self._update_sticker_preview()
 
     def _sync_message_input_mode(self) -> None:
+        is_system = self.perspective_combo.currentText() == "system"
+        if is_system:
+            self.sender_combo.setCurrentText(SYSTEM_SENDER_ID)
+            self.sender_combo.setEnabled(False)
+            self.message_type_combo.setCurrentIndex(self.message_type_combo.findData("text"))
+            self.message_type_combo.setEnabled(False)
+        else:
+            self.sender_combo.setEnabled(True)
+            self.message_type_combo.setEnabled(True)
+
         message_type = self.message_type_combo.currentData()
         is_text = message_type == "text"
-        self.content_edit.setEnabled(is_text)
-        self.sticker_combo.setEnabled(not is_text)
-        self.sticker_preview_label.setEnabled(not is_text)
-        if is_text:
-            self.content_edit.setPlaceholderText("输入消息内容")
+        self.content_edit.setEnabled(True)
+        self.sticker_combo.setEnabled((not is_text) and (not is_system))
+        self.sticker_preview_label.setEnabled((not is_text) and (not is_system))
+        if is_system:
+            self.content_edit.setPlaceholderText("Enter system message content")
+        elif is_text:
+            self.content_edit.setPlaceholderText("Enter message content")
         else:
-            self.content_edit.setPlaceholderText("表情包消息不需要输入文本")
+            self.content_edit.setPlaceholderText("Sticker messages do not use text content")
         self._update_sticker_preview()
 
     def _update_sticker_preview(self) -> None:
@@ -716,6 +718,9 @@ class MemberPanel(QWidget):
         member_id = _normalize_text(self.member_id_edit.text())
         if not member_id:
             QMessageBox.warning(self, "信息不完整", "成员 ID 不能为空。")
+            return
+        if member_id in RESERVED_MEMBER_IDS:
+            QMessageBox.warning(self, "Reserved ID", f"{member_id} is reserved.")
             return
 
         avatar_path = _normalize_text(self.avatar_path_edit.text())

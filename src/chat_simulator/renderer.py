@@ -119,6 +119,10 @@ def _draw_messages(
             bubble_rect.translate(shift, current_bottom)
             avatar_rect.translate(shift, current_bottom)
             text_rect.translate(shift, current_bottom)
+        elif message.perspective == "system":
+            shift = int((width - int(layout["total_width"])) / 2)
+            bubble_rect.translate(shift, current_bottom)
+            text_rect.translate(shift, current_bottom)
         else:
             bubble_rect.translate(margin, current_bottom)
             avatar_rect.translate(margin, current_bottom)
@@ -137,6 +141,8 @@ def _message_layout(
     avatar_size: int,
     message: Message,
 ) -> dict[str, object]:
+    if message.perspective == "system":
+        return _system_layout(metrics, bubble_max_width, message)
     if message.message_type == "sticker":
         return _sticker_layout(metrics, bubble_max_width, avatar_size, message)
 
@@ -182,6 +188,39 @@ def _message_layout(
     }
 
 
+def _system_layout(
+    metrics: QFontMetrics,
+    bubble_max_width: int,
+    message: Message,
+) -> dict[str, object]:
+    padding_x = 18
+    padding_y = 8
+
+    text_rect = metrics.boundingRect(
+        QRect(0, 0, bubble_max_width, 1000),
+        Qt.TextFlag.TextWordWrap,
+        message.content,
+    )
+    bubble_width = min(bubble_max_width, text_rect.width() + padding_x * 2)
+    bubble_height = text_rect.height() + padding_y * 2
+
+    bubble_rect = QRectF(0, 0, bubble_width, bubble_height)
+    text_draw_rect = QRectF(
+        padding_x,
+        padding_y,
+        bubble_width - padding_x * 2,
+        bubble_height - padding_y * 2,
+    )
+
+    return {
+        "height": bubble_height,
+        "total_width": bubble_width,
+        "bubble_rect": bubble_rect,
+        "avatar_rect": QRectF(),
+        "text_rect": text_draw_rect,
+    }
+
+
 def _sticker_layout(
     metrics: QFontMetrics,
     bubble_max_width: int,
@@ -219,6 +258,9 @@ def _draw_message_row(
     avatar_rect: QRectF,
     text_rect: QRectF,
 ) -> None:
+    if message.perspective == "system":
+        _draw_system_message_row(painter, message, bubble_rect, text_rect)
+        return
     if message.message_type == "sticker":
         _draw_sticker_row(painter, members, message, bubble_rect, avatar_rect)
         return
@@ -241,6 +283,23 @@ def _draw_message_row(
     painter.setPen(text_color)
     option = QTextOption()
     option.setWrapMode(QTextOption.WrapMode.WordWrap)
+    painter.drawText(text_rect, message.content, option)
+
+
+def _draw_system_message_row(
+    painter: QPainter,
+    message: Message,
+    bubble_rect: QRectF,
+    text_rect: QRectF,
+) -> None:
+    bubble_path = QPainterPath()
+    bubble_path.addRoundedRect(bubble_rect, 14, 14)
+    painter.fillPath(bubble_path, QColor("#D9D9D9"))
+
+    painter.setPen(QColor("#555555"))
+    option = QTextOption()
+    option.setWrapMode(QTextOption.WrapMode.WordWrap)
+    option.setAlignment(Qt.AlignmentFlag.AlignCenter)
     painter.drawText(text_rect, message.content, option)
 
 

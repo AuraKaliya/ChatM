@@ -4,7 +4,11 @@ from dataclasses import dataclass, field
 from typing import Literal
 
 
-Perspective = Literal["self", "other"]
+SYSTEM_SENDER_ID = "server"
+RESERVED_MEMBER_IDS = frozenset({SYSTEM_SENDER_ID})
+
+
+Perspective = Literal["self", "other", "system"]
 BackgroundMode = Literal["white", "transparent"]
 MessageType = Literal["text", "sticker"]
 
