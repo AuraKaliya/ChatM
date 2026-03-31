@@ -17,11 +17,6 @@ if %ERRORLEVEL% EQU 0 (
     goto run_app
 )
 
-py -3.10 -c "import PySide6" >nul 2>nul
-if %ERRORLEVEL% EQU 0 (
-    set "PYTHON_CMD=py -3.10"
-    goto run_app
-)
 
 py -3 -c "import PySide6" >nul 2>nul
 if %ERRORLEVEL% EQU 0 (

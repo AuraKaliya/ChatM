@@ -3,4 +3,7 @@ Name: chat-simulator
 Version: 0.1.0
 Summary: A PySide6-based chat simulator for scripted video editing scenes.
 Requires-Python: >=3.10
+License-File: LICENSE
+Requires-Dist: Pillow>=12
 Requires-Dist: PySide6>=6.7
+Dynamic: license-file
